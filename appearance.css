@@ -1,0 +1,262 @@
+window.typer {
+    background-color: @base;
+    /* Sampled Gaussian falloff for the light behind the translucent panels. */
+    background-image:
+        radial-gradient(ellipse farthest-side at 95% 5%,
+            @bloom_a 0, alpha(@bloom_a, .61) 23%, alpha(@bloom_a, .32) 36%,
+            alpha(@bloom_a, .14) 49%, alpha(@bloom_a, .04) 65%, alpha(@bloom_a, 0) 85%),
+        radial-gradient(ellipse farthest-side at 4% 82%,
+            @bloom_b 0, alpha(@bloom_b, .61) 23%, alpha(@bloom_b, .32) 36%,
+            alpha(@bloom_b, .14) 49%, alpha(@bloom_b, .04) 65%, alpha(@bloom_b, 0) 85%),
+        linear-gradient(140deg, @base, @base_end);
+    color: @ink;
+    font-family: "Inter", "Noto Sans CJK SC", sans-serif;
+    font-size: 13px;
+}
+
+window.typer.csd { border-radius: 0 0 18px 18px; }
+window.typer.maximized { border-radius: 0; }
+
+.typer label { color: inherit; }
+.typer .muted { color: @muted; font-size: 12px; }
+.typer .heading { font-size: 29px; font-weight: 700; }
+.typer .section-title { font-size: 14px; font-weight: 700; }
+
+.typer headerbar.chrome {
+    min-height: 42px;
+    padding: 3px 16px;
+    background: linear-gradient(100deg, @chrome_start, @chrome_end);
+    border: 0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: inset 0 1px @shine;
+    text-shadow: none;
+    color: @ink;
+}
+.typer.maximized headerbar.chrome { border-radius: 0; }
+
+.typer .workspace { padding: 5px 25px 23px; }
+
+.typer .glass {
+    color: @ink;
+    background-image: linear-gradient(145deg, @glass_top, @glass_bottom);
+    border: 1px solid @edge;
+    border-radius: 17px;
+    box-shadow: inset 0 1px @shine, 0 4px 14px @shadow;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.typer button {
+    background: transparent;
+    color: @ink;
+    border: 1px solid transparent;
+    box-shadow: none;
+    text-shadow: none;
+    outline-offset: -3px;
+    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.typer button:focus-visible, .typer switch:focus-visible {
+    outline: 2px solid @focus;
+}
+
+.typer button.traffic {
+    min-width: 13px;
+    min-height: 13px;
+    padding: 0;
+    border-radius: 999px;
+    color: transparent;
+    font-family: sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    border: 1px solid rgba(31, 25, 46, .12);
+}
+
+.typer button.traffic:hover, .typer button.traffic:focus-visible { color: rgba(31, 25, 46, .76); }
+.typer button.traffic:active { box-shadow: inset 0 0 0 10px rgba(31, 25, 46, .15); }
+.typer button.close-control { background-color: #ff655e; }
+.typer button.min-control { background-color: #f9be40; }
+.typer button.max-control { background-color: #36ca56; }
+.typer:backdrop button.traffic { background-color: @inactive_dot; }
+
+.typer button.theme {
+    padding: 4px;
+    min-width: 24px;
+    min-height: 24px;
+    border-radius: 11px;
+    border-color: @edge;
+    background-color: @film;
+    color: @muted;
+}
+
+.typer button.theme:hover, .typer button.quiet-button:hover {
+    color: @ink;
+    background-color: @hover;
+}
+.typer button.theme:active, .typer button.quiet-button:active { background-color: @pressed; }
+
+.typer .backend {
+    padding: 6px 10px;
+    background-color: @film;
+    border: 1px solid @edge;
+    border-radius: 100px;
+    color: @muted;
+    font-size: 12px;
+    font-weight: 600;
+}
+.typer .backend-dot {
+    min-width: 7px;
+    min-height: 7px;
+    font-size: 1px;
+    border-radius: 100px;
+    background-color: @warning;
+    box-shadow: 0 0 0 3px alpha(@warning, .14);
+}
+.typer .backend-dot.online {
+    background-color: @green;
+    box-shadow: 0 0 0 3px alpha(@green, .14);
+}
+
+.typer .editor { padding: 12px 13px 0; }
+.typer .editor-toolbar { padding: 0 1px 9px 3px; }
+.typer .editor-footer { padding: 8px 3px 10px; }
+
+.typer button.quiet-button {
+    min-height: 22px;
+    padding: 2px 9px;
+    border-radius: 8px;
+    color: @muted;
+    font-size: 12px;
+    font-weight: 600;
+}
+.typer button.clear-button { min-width: 34px; }
+.typer button.quiet-button:disabled { opacity: .45; }
+.typer button.quiet-button:disabled:hover { background-color: transparent; }
+
+.typer .canvas {
+    background-color: @paper;
+    border: 1px solid @edge;
+    border-radius: 12px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.typer .canvas > border { border: 0; }
+.typer .canvas.is-focused {
+    border-color: alpha(@focus, .63);
+    box-shadow: 0 0 0 2px alpha(@focus, .12);
+}
+
+.typer textview.writing, .typer textview.writing text {
+    background: transparent;
+    color: @ink;
+    font-size: 14px;
+    caret-color: @focus;
+}
+.typer textview.writing:disabled text { color: @muted; }
+.typer textview.writing text selection { background-color: @selection; color: @ink; }
+.typer .placeholder { color: @muted; font-size: 14px; }
+
+.typer button.options-button {
+    min-height: 31px;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 16px;
+}
+.typer button.options-button:hover { background-color: @hover; }
+.typer button.options-button:active { background-color: @pressed; }
+.typer .options-button image { color: @muted; }
+.typer .settings { padding: 0 13px 4px; }
+.typer .setting-row { padding: 8px 1px; border-top: 1px solid @edge; }
+.typer .setting-name { font-weight: 600; }
+.typer switch {
+    min-width: 36px;
+    min-height: 20px;
+    background: @switch_track;
+    border: 1px solid @edge;
+    border-radius: 999px;
+    color: transparent;
+    box-shadow: none;
+    transition: background-color 170ms ease;
+}
+.typer switch:checked { background-color: @blue; border-color: @blue; }
+.typer switch image { color: transparent; }
+.typer switch slider {
+    min-width: 16px;
+    min-height: 16px;
+    margin: 1px;
+    background: #fff;
+    border: 0;
+    border-radius: 999px;
+    box-shadow: 0 1px 3px rgba(18, 26, 50, .22);
+}
+.typer switch:disabled { opacity: .55; }
+
+.typer .status { padding: 13px 14px 12px; }
+.typer .phase {
+    min-width: 39px;
+    min-height: 39px;
+    color: @muted;
+    border-radius: 12px;
+    background-color: @hover;
+    box-shadow: inset 0 0 0 1px @edge;
+    transition: background-color 185ms ease, color 185ms ease;
+}
+.typer .phase-number { font-size: 21px; font-weight: 700; }
+.typer .phase.countdown, .typer .phase.typing { color: @focus; background-color: alpha(@focus, .14); }
+@keyframes countdown-pulse {
+    from { box-shadow: inset 0 0 0 1px @edge, 0 0 0 0 alpha(@focus, .3); }
+    to { box-shadow: inset 0 0 0 1px @edge, 0 0 0 6px alpha(@focus, 0); }
+}
+
+.typer .phase.countdown { animation: countdown-pulse 1s ease-out infinite; }
+.typer .phase.done { color: @green; background-color: alpha(@green, .14); }
+.typer .phase.notice { color: @warning; background-color: alpha(@warning, .14); }
+.typer .phase.error { color: @red; background-color: alpha(@red, .14); }
+
+.typer button.action {
+    min-height: 29px;
+    min-width: 133px;
+    padding: 5px 10px 5px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+.typer button.action.start {
+    color: #fff;
+    background-color: #2462e8;
+    background-image: linear-gradient(125deg, rgba(255, 255, 255, .15), rgba(40, 24, 127, .19));
+    border-color: rgba(35, 62, 140, .29);
+    box-shadow: inset 0 1px rgba(255, 255, 255, .25), 0 3px 8px rgba(42, 86, 214, .24);
+}
+.typer button.action.start:not(:disabled):hover {
+    background-color: #124fd3;
+    box-shadow: inset 0 1px rgba(255, 255, 255, .28), 0 4px 12px rgba(42, 86, 214, .36);
+}
+.typer button.action.start:not(:disabled):active { background-color: #0d42b5; }
+.typer button.action.start:disabled { opacity: .69; }
+.typer button.action.stop {
+    color: @red;
+    background-color: alpha(@red, .11);
+    border-color: alpha(@red, .21);
+}
+.typer button.action.stop:hover { background-color: alpha(@red, .20); }
+.typer button.action.stop:disabled { opacity: .63; }
+.typer .shortcut-chip {
+    padding: 2px 5px;
+    box-shadow: none;
+    border: 1px solid alpha(currentColor, .18);
+    border-radius: 5px;
+    background-color: alpha(currentColor, .09);
+    font-size: 10px;
+    font-weight: 600;
+}
+.typer progressbar.track trough {
+    min-height: 5px;
+    border: 0;
+    border-radius: 99px;
+    background: @hover;
+    box-shadow: inset 0 1px @edge;
+}
+.typer progressbar.track progress {
+    min-height: 5px;
+    border: 0;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #3c7af2, #7866eb);
+}

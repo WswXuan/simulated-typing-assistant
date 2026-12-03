@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=模拟打字助手
+Comment=五秒后模拟输入文本
+Exec=/path/to/模拟打字助手/start.sh
+Path=/path/to/模拟打字助手
+Icon=input-keyboard
+Terminal=false
+Categories=Utility;
+StartupNotify=true

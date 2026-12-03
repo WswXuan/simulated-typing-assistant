@@ -1,0 +1,284 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="模拟打字助手" Width="800" Height="686" MinWidth="565" MinHeight="520"
+        WindowStyle="None" ResizeMode="CanResize" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13"
+        Foreground="{DynamicResource Ink}" Background="{DynamicResource Base}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="48" ResizeBorderThickness="7"
+                            GlassFrameThickness="0" CornerRadius="15" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <LinearGradientBrush x:Key="ActionFill" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#3D7AF4" Offset="0"/><GradientStop Color="#2155CF" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ProgressFill" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#3C7AF2" Offset="0"/><GradientStop Color="#7866EB" Offset="1"/>
+        </LinearGradientBrush>
+        <Style x:Key="Section" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="MutedText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="CornerRadius" Value="17"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Edge}"/>
+            <Setter Property="Background" Value="{DynamicResource Glass}"/>
+        </Style>
+        <Style x:Key="ButtonFace" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border CornerRadius="9" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+                            <Border x:Name="HoverLayer" CornerRadius="9" Opacity="0" Background="{DynamicResource Hover}"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                            <Border x:Name="FocusRing" CornerRadius="9" BorderThickness="2" Opacity="0"
+                                    BorderBrush="{DynamicResource Focus}" IsHitTestVisible="False"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
+                                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15"/>
+                                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value="0.8"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="Opacity" Value="1"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.47"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Traffic" TargetType="Button" BasedOn="{StaticResource ButtonFace}">
+            <Setter Property="Width" Value="15"/><Setter Property="Height" Value="15"/>
+            <Setter Property="Margin" Value="0,0,7,0"/><Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="11"/><Setter Property="BorderBrush" Value="#20212535"/>
+            <Setter Property="Foreground" Value="Transparent"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#A0202535"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="#A0202535"/></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Switch" TargetType="CheckBox">
+            <Setter Property="Width" Value="38"/><Setter Property="Height" Value="23"/>
+            <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="IsChecked" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="SwitchTrack" CornerRadius="12" Background="{DynamicResource SwitchOff}"
+                                BorderBrush="{DynamicResource Edge}" BorderThickness="1">
+                            <Ellipse x:Name="Thumb" Width="17" Height="17" HorizontalAlignment="Left" Margin="2,0,0,0" Fill="White">
+                                <Ellipse.RenderTransform><TranslateTransform X="0"/></Ellipse.RenderTransform>
+                            </Ellipse>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource Blue}"/>
+                                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="RenderTransform.X" To="15" Duration="0:0:0.16"/>
+                                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="RenderTransform.X" To="0" Duration="0:0:0.16"/>
+                                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource Focus}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Key" TargetType="Border">
+            <Setter Property="Padding" Value="5,2"/><Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="Background" Value="#18FFFFFF"/><Setter Property="BorderBrush" Value="#26FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </Window.Resources>
+    <Grid x:Name="Root" Background="{DynamicResource BaseGradient}">
+        <Border Background="{DynamicResource BloomA}" IsHitTestVisible="False"/>
+        <Border Background="{DynamicResource BloomB}" IsHitTestVisible="False"/>
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid x:Name="TitleBar">
+                <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center"
+                            HorizontalAlignment="Left" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button x:Name="CloseButton" Style="{StaticResource Traffic}" Background="#FF655E" Content="×" ToolTip="关闭" AutomationProperties.Name="关闭"/>
+                    <Button x:Name="MinButton" Style="{StaticResource Traffic}" Background="#F9BE40" Content="−" ToolTip="最小化" AutomationProperties.Name="最小化"/>
+                    <Button x:Name="MaxButton" Style="{StaticResource Traffic}" Background="#36CA56" Content="+" ToolTip="最大化 / 还原" AutomationProperties.Name="最大化 / 还原"/>
+                </StackPanel>
+                <Button x:Name="ThemeButton" Style="{StaticResource ButtonFace}" Background="{DynamicResource Film}"
+                        BorderBrush="{DynamicResource Edge}" Width="34" Height="32" Padding="0" FontFamily="Segoe MDL2 Assets"
+                        FontSize="15" Content="&#xE708;" ToolTip="切换到深色外观" AutomationProperties.Name="切换外观"
+                        HorizontalAlignment="Right" Margin="0,0,16,0" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+            </Grid>
+            <Grid Grid.Row="1" Margin="25,7,25,23">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="16"/>
+                    <RowDefinition Height="*"/><RowDefinition Height="16"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="16"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <DockPanel LastChildFill="True">
+                    <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Background="{DynamicResource Film}"
+                            BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="15" Padding="9,5"
+                            ToolTip="SendInput（Windows 虚拟键盘）">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource Green}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock Text="SendInput" Style="{StaticResource MutedText}" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="模拟打字助手" FontSize="29" FontWeight="Bold"/>
+                        <TextBlock Text="准备好文本，开始后有 5 秒切换到目标输入框。" Style="{StaticResource MutedText}" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
+                <Border Grid.Row="2" Style="{StaticResource Card}" Padding="13,10,13,0">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <DockPanel Margin="3,0,0,8">
+                            <Button x:Name="ClearButton" DockPanel.Dock="Right" Style="{StaticResource ButtonFace}" Content="清空" MinWidth="53" IsEnabled="False"/>
+                            <Button x:Name="PasteButton" DockPanel.Dock="Right" Style="{StaticResource ButtonFace}" ToolTip="用剪贴板文本替换编辑区" AutomationProperties.Name="粘贴">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE77F;" FontFamily="Segoe MDL2 Assets" Margin="0,0,5,0"/><TextBlock Text="粘贴"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="输入文本" Style="{StaticResource Section}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Border x:Name="EditorFrame" Grid.Row="1" CornerRadius="12" BorderThickness="1" Background="{DynamicResource Paper}" Padding="16,13">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Edge}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=Editor}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Focus}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <TextBox x:Name="Editor" AutomationProperties.Name="输入文本" AcceptsReturn="True" AcceptsTab="True"
+                                         MaxLength="0" UndoLimit="40" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                         Padding="0" BorderThickness="0" Background="Transparent" FontSize="14"
+                                         Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Focus}"
+                                         SelectionBrush="{DynamicResource Focus}"/>
+                                <TextBlock x:Name="Placeholder" Text="输入或粘贴要发送的文本…" FontSize="14"
+                                           Foreground="{DynamicResource Muted}" IsHitTestVisible="False" Margin="1,1,0,0"/>
+                            </Grid>
+                        </Border>
+                        <DockPanel Grid.Row="2" Margin="3,8,3,10">
+                            <TextBlock x:Name="CursorLabel" Text="第 1 行，第 1 列" DockPanel.Dock="Right" Style="{StaticResource MutedText}"/>
+                            <TextBlock x:Name="CountLabel" Text="0 字符  ·  0 行" Style="{StaticResource MutedText}"/>
+                        </DockPanel>
+                    </Grid>
+                </Border>
+                <Border Grid.Row="4" Style="{StaticResource Card}" Padding="4">
+                    <StackPanel>
+                        <Button x:Name="OptionsButton" Height="35" Style="{StaticResource ButtonFace}" HorizontalContentAlignment="Stretch"
+                                AutomationProperties.Name="输入选项" ToolTip="展开或收起输入选项">
+                            <DockPanel>
+                                <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Text="⌄" Width="17" TextAlignment="Center"/>
+                                <TextBlock x:Name="OptionsSummary" DockPanel.Dock="Right" Text="3 项已启用" Style="{StaticResource MutedText}" Margin="0,0,8,0"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Margin="0,1,8,0"/>
+                                    <TextBlock Text="输入选项" Style="{StaticResource Section}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Border x:Name="OptionsClip" Height="0" ClipToBounds="True" Visibility="Collapsed" Margin="9,0">
+                            <StackPanel VerticalAlignment="Top">
+                                <Border BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Height="44">
+                                    <DockPanel>
+                                        <CheckBox x:Name="CodeSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" AutomationProperties.Name="修正代码缩进"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="修正代码缩进" FontWeight="SemiBold"/>
+                                            <TextBlock Text="清除编辑器自动添加的缩进" Style="{StaticResource MutedText}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Height="44">
+                                    <DockPanel>
+                                        <CheckBox x:Name="BraceSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" AutomationProperties.Name="粘贴左大括号"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="粘贴左大括号" FontWeight="SemiBold"/>
+                                            <TextBlock Text="减少编辑器自动补全产生的多余括号" Style="{StaticResource MutedText}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Height="44">
+                                    <DockPanel>
+                                        <CheckBox x:Name="CheckSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" AutomationProperties.Name="输入后检查"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="输入后检查" FontWeight="SemiBold"/>
+                                            <TextBlock Text="比对目标内容并提示差异" Style="{StaticResource MutedText}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="6" Style="{StaticResource Card}" Padding="14,12,14,11">
+                    <StackPanel>
+                        <DockPanel MinHeight="42">
+                            <Grid x:Name="ActionArea" Width="157" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <Button x:Name="StartButton" Style="{StaticResource ButtonFace}" Height="41" Background="{StaticResource ActionFill}"
+                                        Foreground="White" HorizontalContentAlignment="Stretch" IsEnabled="False" ToolTip="5 秒后开始模拟打字（Ctrl+Enter）">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource Key}"><TextBlock Text="Ctrl ↵" FontSize="10"/></Border>
+                                        <TextBlock Text="5 秒后开始" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Button>
+                                <Button x:Name="StopButton" Style="{StaticResource ButtonFace}" Height="41" Visibility="Collapsed" Background="{DynamicResource StopFill}"
+                                        Foreground="{DynamicResource Red}" BorderBrush="{DynamicResource StopEdge}" HorizontalContentAlignment="Stretch" ToolTip="停止当前任务（Esc）">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource Key}"><TextBlock Text="Esc" FontSize="10"/></Border>
+                                        <TextBlock Text="停止输入" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Button>
+                            </Grid>
+                            <Border x:Name="PhaseTile" DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="12" Margin="0,0,12,0"
+                                    BorderBrush="{DynamicResource Edge}" BorderThickness="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="PhaseSymbol" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="StatusTitle" Text="等待输入" Style="{StaticResource Section}"/>
+                                <TextBlock x:Name="StatusDetail" Text="固定速度 · 10 毫秒/字" Style="{StaticResource MutedText}" Margin="0,3,0,0"
+                                           TextWrapping="Wrap" MaxHeight="48"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <ProgressBar x:Name="Progress" Minimum="0" Maximum="100" Value="0" Height="5" Margin="0,12,0,0"
+                                     Foreground="{StaticResource ProgressFill}" Background="{DynamicResource Hover}" AutomationProperties.Name="打字进度">
+                            <ProgressBar.Template>
+                                <ControlTemplate TargetType="ProgressBar">
+                                    <Grid>
+                                        <Border x:Name="PART_Track" CornerRadius="3" Background="{TemplateBinding Background}"/>
+                                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="3" Background="{TemplateBinding Foreground}"/>
+                                    </Grid>
+                                </ControlTemplate>
+                            </ProgressBar.Template>
+                        </ProgressBar>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
